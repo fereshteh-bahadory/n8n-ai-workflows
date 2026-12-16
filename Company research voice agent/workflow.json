@@ -1,0 +1,240 @@
+{
+  "name": "audio abstract",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }}",
+        "options": {
+          "systemMessage": "You are a helpful assistant. You get the name of a company and should search for information about the company, its work area, and content of its webpage. Then make an abstract of 100 words, helpful and functional."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -96,
+        -96
+      ],
+      "id": "085b550f-6472-489c-bd01-d9e6a975895d",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "google/gemma-4-31b-it:tee",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        -160,
+        80
+      ],
+      "id": "35a92ee5-0e38-4645-9f44-12c3bb9ea7a6",
+      "name": "OpenRouter Chat Model"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Telegram Trigger').item.json.message.chat.id }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -32,
+        80
+      ],
+      "id": "39361156-036f-443e-aa40-e3aaad973c08",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@tavily/n8n-nodes-tavily.tavilyTool",
+      "typeVersion": 2.1,
+      "position": [
+        96,
+        64
+      ],
+      "id": "b2ef1ede-3d19-424f-867e-40d67d69ee7f",
+      "name": "Search the web in Tavily"
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "input": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        336,
+        -96
+      ],
+      "id": "cf171bf8-eb66-450d-b407-0bb1c7a9768d",
+      "name": "Generate audio"
+    },
+    {
+      "parameters": {
+        "operation": "sendAudio",
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "binaryData": true,
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        496,
+        -96
+      ],
+      "id": "d9c4919c-0589-4f23-9b11-e29b7f94570c",
+      "name": "Send an audio file",
+      "webhookId": "7dfcdf8a-a94e-44f0-8d1f-39afa679fd10"
+    },
+    {
+      "parameters": {
+        "content": "\n\n\n\n\n\n\n\n\n\n\n## Telegram trigger\n\nEnter the name of the company you want to know about.",
+        "height": 288,
+        "color": "#FFC7C7"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -496,
+        -128
+      ],
+      "id": "8b827341-5b4e-49cf-9b3b-17964a1cb731",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n## Part 1: Company Research Agent\n\nReceives a company name from Telegram, searches the web with Tavily for information about the company, its work area, and its website content, and writes a helpful 100-word summary.",
+        "height": 480,
+        "width": 432,
+        "color": "#B8FFD1"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -192,
+        -128
+      ],
+      "id": "8303ed41-0aa6-47d4-a9d2-5e63fb6557ec",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "\n\n\n\n\n\n\n\n\n\n\n\n\n## Part 2: Voice Delivery\n\nConverts the summary into speech with OpenAI text-to-speech and sends the audio file to Telegram.",
+        "height": 336,
+        "width": 336,
+        "color": "#C8C7FF"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        288,
+        -128
+      ],
+      "id": "f9c68097-fbbb-48ac-a7ad-60e77af0a8b4",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -432,
+        -96
+      ],
+      "id": "1d691199-f217-4e14-92d4-22dc6498f217",
+      "name": "Telegram Trigger",
+      "webhookId": "335a3795-e249-41b6-9c32-9ca574160f85"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search the web in Tavily": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Generate audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate audio": {
+      "main": [
+        [
+          {
+            "node": "Send an audio file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "3ab4eccf-7e7d-4cb9-8271-e147dae0be5b",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "id": "lr0SBlHHvTAEY1jp",
+  "tags": []
+}
